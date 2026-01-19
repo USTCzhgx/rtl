@@ -6,7 +6,6 @@ module ads42lb49_top #(
     // Clock & Reset Inputs
     input                       sys_clk,
     input                       sys_rst_n,
-    
     // AXI LITE Slave Interface
     input  [AXI_ADDR_WIDTH-1:0] axil_awaddr,
     input  [2:0]                axil_awprot, 
@@ -48,7 +47,7 @@ module ads42lb49_top #(
 
     input  [14:0]               adc_ddr_dataAp,
     input  [14:0]               adc_ddr_dataAm,
-    
+
     input  [14:0]               adc_ddr_dataBp,
     input  [14:0]               adc_ddr_dataBm
 );
