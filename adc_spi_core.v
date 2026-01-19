@@ -18,8 +18,8 @@ module adc_spi_core #(
     input  [15:0]       cmd_data,       // SPI 要发送的命令 / 配置数据
 
     // Status back to adc_spi_cfg
-    output reg          busy,            // SPI 正在工作
-    output reg          done,            // 一次传输完成脉冲
+    output              busy,            // SPI 正在工作
+    output              done,            // 一次传输完成脉冲
     output reg [7:0]    rx_data,         // SPI 接收到的数据
     output reg          rx_valid,        // rx_data 有效脉冲
 
@@ -30,6 +30,10 @@ module adc_spi_core #(
     input               spi_miso,
     output reg          spi_cs_n
 );
+
+reg busy_r;
+reg done_r;
+
 
 //-------------------clk div---------------------------
 reg [3:0] cnt;
@@ -127,7 +131,7 @@ localparam S_IDLE      = 3'd0;
 localparam S_WAIT_EDGE = 3'd1; // Wait for falling edge to align CS_N
 localparam S_TRANS     = 3'd2; // Transmit/Receive bits
 localparam S_CS_HOLD   = 3'd3; // Hold CS_N low after last clock for t_SLOADH
-localparam S_DONE      = 3'd4; // Pulse done signal
+localparam S_DONE      = 3'd4; // Pulse done_r signal
 reg spi_fsm_busy; 
 reg [2:0]  state;
 reg [4:0]  bit_cnt;      // Counts 0 to 16
@@ -142,7 +146,7 @@ always @(posedge clk or negedge rst_n) begin
         spi_cs_n     <= 1'b1;
         spi_mosi     <= 1'b0;
         spi_fsm_busy <= 1'b0;
-        done         <= 1'b0;
+        done_r         <= 1'b0;
         rx_valid     <= 1'b0;
         rx_data      <= 8'd0;
         bit_cnt      <= 5'd0;
@@ -151,7 +155,7 @@ always @(posedge clk or negedge rst_n) begin
         read_byte    <= 8'd0;
     end else begin
         // Default pulse reset
-        done     <= 1'b0;
+        done_r     <= 1'b0;
         rx_valid <= 1'b0;
 
         case (state)
@@ -208,7 +212,7 @@ always @(posedge clk or negedge rst_n) begin
 
             S_DONE: begin
                 spi_fsm_busy <= 1'b0;
-                done         <= 1'b1;
+                done_r         <= 1'b1;
                 // If it was a read operation, output the data
                 if (cmd_data[15]) begin
                     rx_data  <= read_byte;
@@ -224,9 +228,16 @@ always @(posedge clk or negedge rst_n) begin
 end
 //-------------------spi_r/w_fsm-----------------------------
 
-always @(posedge clk) begin
-    busy <= reset_busy || spi_fsm_busy; 
+
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+        busy_r <= 1'b1;
+    else
+        busy_r <= reset_busy || spi_fsm_busy;
 end
+
+assign busy = busy_r;
+assign done = done_r;
 
 
 

@@ -48,7 +48,7 @@ reg axi_arready, axi_rvalid;
 reg [1:0] axi_bresp, axi_rresp;
 reg [AXI_ADDR_WIDTH-1:0] axi_araddr;
 
-// 移除 assign S_AXI_RDATA，改为在 always 块中直接驱动 reg 类型的端口
+
 assign S_AXI_AWREADY = axi_awready;
 assign S_AXI_WREADY  = axi_wready;
 assign S_AXI_BRESP   = axi_bresp;
